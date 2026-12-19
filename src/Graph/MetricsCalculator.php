@@ -9,6 +9,9 @@ final class MetricsCalculator
         $components = $this->components($graph);
         $topParents = $this->topBy($graph->nodes, fn (GraphNode $node): int => count($graph->childrenOf($node->id)));
         $topChildren = $this->topBy($graph->nodes, fn (GraphNode $node): int => count($graph->parentsOf($node->id)));
+        $cycles = new CycleDetector();
+        $condensation = new Condensation();
+        $condensed = $condensation->build($graph);
 
         $isolated = 0;
         foreach ($graph->nodes as $node) {
@@ -22,8 +25,8 @@ final class MetricsCalculator
             count($graph->edges),
             count($components),
             $isolated,
-            0,
-            0,
+            count($cycles->cycles($graph)),
+            $condensation->longestPath($condensed),
             $topParents,
             $topChildren,
             array_map(fn (array $ids): array => ['id' => min($ids), 'size' => count($ids)], $components),
