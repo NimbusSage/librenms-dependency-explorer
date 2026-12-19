@@ -2,6 +2,7 @@
 
 namespace NimbusSage\LibrenmsDependencyExplorer\Relationship;
 
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use NimbusSage\LibrenmsDependencyExplorer\Graph\EloquentGraphRepository;
 
@@ -35,9 +36,20 @@ final class EloquentRelationshipRepository implements RelationshipRepository
 
     public function transaction(array $deviceIds, callable $callback): void
     {
-        DB::transaction(function () use ($deviceIds, $callback): void {
-            DB::table('devices')->whereIn('device_id', $deviceIds)->lockForUpdate()->get();
-            $callback();
-        });
+        // A global lock: two edits on disjoint rows can still close a cycle together.
+        $lock = Cache::lock('dependency-explorer:edit', 30);
+
+        if (! $lock->get()) {
+            throw new RelationshipException('parent_id', 'Another dependency edit is running. Try again.');
+        }
+
+        try {
+            DB::transaction(function () use ($deviceIds, $callback): void {
+                DB::table('devices')->whereIn('device_id', $deviceIds)->lockForUpdate()->get();
+                $callback();
+            });
+        } finally {
+            $lock->release();
+        }
     }
 }

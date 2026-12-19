@@ -33,6 +33,17 @@ it('drops dangling edges and counts them', function () {
         ->and($graph->danglingEdges)->toBe(1);
 });
 
+it('does not count filtered-out edges as dangling', function () {
+    $graph = (new GraphBuilder())->build(
+        [device(1), device(2, status: false)],
+        [[1, 2]],
+        new GraphFilters(status: 'up'),
+    );
+
+    expect($graph->danglingEdges)->toBe(0)
+        ->and($graph->edges)->toBe([]);
+});
+
 it('keeps self loops', function () {
     $graph = (new GraphBuilder())->build([device(1)], [[1, 1]], new GraphFilters());
 

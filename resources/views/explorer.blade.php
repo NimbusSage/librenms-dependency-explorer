@@ -32,6 +32,8 @@
             </div>
         @endif
 
+        <div id="dangling-note" class="alert alert-warning d-none"></div>
+
         @include('dependency-explorer::partials.summary')
 
         <ul class="nav nav-tabs mb-3" role="tablist">

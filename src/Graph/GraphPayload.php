@@ -8,11 +8,12 @@ final class GraphPayload
 
     /**
      * @param  array<int, int>  $blastRadius
+     * @param  array{compOf: array<int, int>, members: array<int, list<int>>, dag: array<int, list<int>>}  $condensation
      * @return array<string, mixed>
      */
-    public function toArray(DependencyGraph $graph, GraphMetrics $metrics, array $blastRadius, int $dangling): array
+    public function toArray(DependencyGraph $graph, GraphMetrics $metrics, array $blastRadius, array $condensation, int $dangling): array
     {
-        $components = (new Condensation())->build($graph)['compOf'];
+        $components = $condensation['compOf'];
         $nodes = [];
 
         foreach ($graph->nodes as $node) {

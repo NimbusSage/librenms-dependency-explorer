@@ -28,6 +28,15 @@ export async function bootExplorer(root) {
 
     fillSummary(payload.metrics);
 
+    if (payload.dangling > 0) {
+        const note = document.querySelector('#dangling-note');
+
+        if (note) {
+            note.textContent = `${payload.dangling} relationship rows point at devices that no longer exist and were ignored.`;
+            note.classList.remove('d-none');
+        }
+    }
+
     let graph = null;
     const graphContainer = document.querySelector('#graph');
     const fallback = document.querySelector('#graph-fallback');

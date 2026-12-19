@@ -65,9 +65,10 @@ final class BlastRadius
         }
 
         $order = [];
+        $head = 0;
 
-        while ($queue !== []) {
-            $component = array_shift($queue);
+        while ($head < count($queue)) {
+            $component = $queue[$head++];
             $order[] = $component;
 
             foreach ($dag[$component] ?? [] as $target) {

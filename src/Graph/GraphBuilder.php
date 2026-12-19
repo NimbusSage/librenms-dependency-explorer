@@ -10,6 +10,12 @@ final class GraphBuilder
      */
     public function build(array $devices, array $edges, GraphFilters $filters): DependencyGraph
     {
+        $allIds = [];
+
+        foreach ($devices as $device) {
+            $allIds[$device['id']] = true;
+        }
+
         $nodes = [];
 
         foreach ($devices as $device) {
@@ -34,12 +40,6 @@ final class GraphBuilder
         $dangling = 0;
 
         foreach ($edges as [$parent, $child]) {
-            if (! isset($nodes[$parent], $nodes[$child])) {
-                $dangling++;
-
-                continue;
-            }
-
             $key = "$parent:$child";
 
             if (isset($seen[$key])) {
@@ -47,6 +47,17 @@ final class GraphBuilder
             }
 
             $seen[$key] = true;
+
+            if (! isset($allIds[$parent], $allIds[$child])) {
+                $dangling++;
+
+                continue;
+            }
+
+            if (! isset($nodes[$parent], $nodes[$child])) {
+                continue;
+            }
+
             $graphEdges[] = new GraphEdge($parent, $child);
         }
 

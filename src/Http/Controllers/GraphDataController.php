@@ -16,9 +16,10 @@ final class GraphDataController
     public function __invoke(GraphDataRequest $request, GraphRepository $repository): JsonResponse
     {
         $graph = (new GraphBuilder())->build($repository->devices(), $repository->relationships(), $request->filters());
-        $metrics = (new MetricsCalculator())->calculate($graph);
-        $blast = (new BlastRadius())->compute($graph, (new Condensation())->build($graph));
-        $payload = (new GraphPayload())->toArray($graph, $metrics, $blast, $graph->danglingEdges);
+        $condensation = (new Condensation())->build($graph);
+        $metrics = (new MetricsCalculator())->calculate($graph, $condensation);
+        $blast = (new BlastRadius())->compute($graph, $condensation);
+        $payload = (new GraphPayload())->toArray($graph, $metrics, $blast, $condensation, $graph->danglingEdges);
 
         return response()
             ->json($payload, 200, [], GraphPayload::JSON_OPTIONS)

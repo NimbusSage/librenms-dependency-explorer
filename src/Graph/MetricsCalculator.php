@@ -4,14 +4,17 @@ namespace NimbusSage\LibrenmsDependencyExplorer\Graph;
 
 final class MetricsCalculator
 {
-    public function calculate(DependencyGraph $graph): GraphMetrics
+    /**
+     * @param  array{compOf: array<int, int>, members: array<int, list<int>>, dag: array<int, list<int>>}|null  $condensed
+     */
+    public function calculate(DependencyGraph $graph, ?array $condensed = null): GraphMetrics
     {
         $components = $this->components($graph);
         $topParents = $this->topBy($graph->nodes, fn (GraphNode $node): int => count($graph->childrenOf($node->id)));
         $topChildren = $this->topBy($graph->nodes, fn (GraphNode $node): int => count($graph->parentsOf($node->id)));
         $cycles = new CycleDetector();
         $condensation = new Condensation();
-        $condensed = $condensation->build($graph);
+        $condensed ??= $condensation->build($graph);
 
         $isolated = 0;
         foreach ($graph->nodes as $node) {
