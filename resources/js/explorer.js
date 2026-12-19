@@ -1,8 +1,9 @@
 import { collapseLeaves } from './collapse.js';
 import { highlight } from './filters.js';
 import { createGraph } from './graph.js';
+import { buildIndex } from './index.js';
 import { renderInspector } from './inspector.js';
-import { filterTable, renderTable } from './table.js';
+import { filterTable, makeSortable, renderTable } from './table.js';
 
 /**
  * Boot the explorer: fetch the payload, fill the summary, the graph, the table
@@ -37,7 +38,7 @@ export async function bootExplorer(root) {
         fallback.textContent = `${payload.nodes.length} devices is above the rendering limit (${maxNodes}). Use the table view or raise the limit in the plugin settings.`;
         fallback.classList.remove('d-none');
     } else {
-        graph = createGraph(graphContainer, payload, { onSelect });
+        graph = createGraph(graphContainer, payload, { onSelect, layout: root.dataset.layout ?? 'dagre' });
 
         const selected = Number(root.dataset.selectedNode);
         if (selected > 0) {
@@ -46,9 +47,10 @@ export async function bootExplorer(root) {
     }
 
     const tbody = document.querySelector('#dependency-table tbody');
-    renderTable(tbody, payload, (id) => graph?.select(id));
+    renderTable(tbody, payload, (id) => (graph ? graph.select(id) : onSelect(index.nodes.get(String(id)))));
 
     const tableSearch = document.querySelector('#table-search');
+    makeSortable(document.querySelector('#dependency-table'));
     tableSearch?.addEventListener('input', () => filterTable(tbody, tableSearch.value));
 
     const graphSearch = document.querySelector('#graph-search');
@@ -57,7 +59,14 @@ export async function bootExplorer(root) {
     document.querySelector('#graph-layout')?.addEventListener('change', (event) => graph?.setLayout(event.target.value));
     document.querySelector('#graph-fit')?.addEventListener('click', () => graph?.fit());
     document.querySelector('#graph-export')?.addEventListener('click', () => graph?.exportPng());
-    document.querySelector('#collapse-leaves')?.addEventListener('change', (event) => {
+document.querySelector('#graph-export-svg')?.addEventListener('click', () => graph?.exportSvg());
+    const collapse = document.querySelector('#collapse-leaves');
+
+    if (collapse?.checked && graph) {
+        graph.setHidden(collapseLeaves(payload.nodes, payload.edges));
+    }
+
+    collapse?.addEventListener('change', (event) => {
         graph?.setHidden(event.target.checked ? collapseLeaves(payload.nodes, payload.edges) : null);
     });
 
@@ -85,25 +94,4 @@ export function fillSummary(metrics) {
             element.textContent = String(value);
         }
     }
-}
-
-function buildIndex(payload) {
-    const nodes = new Map(payload.nodes.map((node) => [node.id, node]));
-    const parents = new Map();
-    const children = new Map();
-
-    for (const [parent, child] of payload.edges) {
-        if (!children.has(parent)) {
-            children.set(parent, []);
-        }
-
-        if (!parents.has(child)) {
-            parents.set(child, []);
-        }
-
-        children.get(parent).push(child);
-        parents.get(child).push(parent);
-    }
-
-    return { nodes, parents, children };
 }

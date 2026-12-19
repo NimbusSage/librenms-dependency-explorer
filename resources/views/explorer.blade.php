@@ -12,12 +12,25 @@
          data-max-nodes="{{ $maxNodes }}"
          data-edit-url="{{ route('dependency-explorer.relationships') }}"
          data-csrf="{{ csrf_token() }}"
-         data-selected-node="{{ $selectedNode }}">
+         data-selected-node="{{ $selectedNode }}"
+         data-layout="{{ $settings->defaultLayout }}"
+         data-collapse-leaves="{{ $settings->collapseLeaves ? '1' : '0' }}">
 
         <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
             <h3 class="mb-0">Dependency Explorer</h3>
             <div class="text-muted small">Parent and child relationships between monitored devices.</div>
         </div>
+
+        @if (session('success'))
+            <div class="alert alert-success">{{ session('success') }}</div>
+        @endif
+        @if ($errors->any())
+            <div class="alert alert-danger">
+                @foreach ($errors->all() as $error)
+                    <div>{{ $error }}</div>
+                @endforeach
+            </div>
+        @endif
 
         @include('dependency-explorer::partials.summary')
 
@@ -40,16 +53,17 @@
                                     <input class="form-control form-control-sm" style="max-width: 260px;" id="graph-search"
                                            placeholder="Search devices" autocomplete="off">
                                     <select class="form-select form-select-sm" style="max-width: 160px;" id="graph-layout">
-                                        <option value="dagre">Hierarchy</option>
-                                        <option value="fcose">Organic</option>
-                                        <option value="concentric">Hubs first</option>
+                                        <option value="dagre" @selected($settings->defaultLayout === 'dagre')>Hierarchy</option>
+                                        <option value="fcose" @selected($settings->defaultLayout === 'fcose')>Organic</option>
+                                        <option value="concentric" @selected($settings->defaultLayout === 'concentric')>Hubs first</option>
                                     </select>
                                     <label class="form-check form-check-inline align-self-center mb-0">
-                                        <input class="form-check-input" type="checkbox" id="collapse-leaves">
+                                        <input class="form-check-input" type="checkbox" id="collapse-leaves" @checked($settings->collapseLeaves)>
                                         <span class="form-check-label small">Collapse leaves</span>
                                     </label>
                                     <button class="btn btn-sm btn-outline-secondary ms-auto" id="graph-fit" type="button">Fit</button>
                                     <button class="btn btn-sm btn-outline-secondary" id="graph-export" type="button">Export PNG</button>
+                                    <button class="btn btn-sm btn-outline-secondary" id="graph-export-svg" type="button">Export SVG</button>
                                 </div>
                                 <div id="graph" class="dependency-graph"></div>
                                 <div id="graph-fallback" class="alert alert-warning d-none"></div>

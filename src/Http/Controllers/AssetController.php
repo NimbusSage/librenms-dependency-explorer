@@ -17,7 +17,8 @@ final class AssetController
 
         return response()->file($path, [
             'Content-Type' => str_ends_with($asset, '.css') ? 'text/css' : 'application/javascript',
-            'Cache-Control' => 'public, max-age=3600',
+            'Cache-Control' => 'public, max-age=0, must-revalidate',
+            'ETag' => '"' . md5_file($path) . '"',
         ]);
     }
 }

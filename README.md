@@ -68,13 +68,13 @@ Run the PHP tests and static analysis:
 composer test
 ```
 
-This runs Pint, PHPStan, and Pest (47 tests). For the JavaScript side:
+This runs Pint, PHPStan, and Pest. For the JavaScript side:
 
 ```bash
 npm test
 ```
 
-This runs Vitest (4 tests).
+This runs Vitest.
 
 ## License
 

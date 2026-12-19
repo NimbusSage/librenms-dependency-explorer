@@ -10,26 +10,6 @@ namespace NimbusSage\LibrenmsDependencyExplorer\Graph;
  */
 final class BlastRadius
 {
-    /** @var array<int, int> */
-    private const BYTE_BITS = [
-        0, 1, 1, 2, 1, 2, 2, 3, 1, 2, 2, 3, 2, 3, 3, 4,
-        1, 2, 2, 3, 2, 3, 3, 4, 2, 3, 3, 4, 3, 4, 4, 5,
-        1, 2, 2, 3, 2, 3, 3, 4, 2, 3, 3, 4, 3, 4, 4, 5,
-        2, 3, 3, 4, 3, 4, 4, 5, 3, 4, 4, 5, 4, 5, 5, 6,
-        1, 2, 2, 3, 2, 3, 3, 4, 2, 3, 3, 4, 3, 4, 4, 5,
-        2, 3, 3, 4, 3, 4, 4, 5, 3, 4, 4, 5, 4, 5, 5, 6,
-        2, 3, 3, 4, 3, 4, 4, 5, 3, 4, 4, 5, 4, 5, 5, 6,
-        3, 4, 4, 5, 4, 5, 5, 6, 4, 5, 5, 6, 5, 6, 6, 7,
-        1, 2, 2, 3, 2, 3, 3, 4, 2, 3, 3, 4, 3, 4, 4, 5,
-        2, 3, 3, 4, 3, 4, 4, 5, 3, 4, 4, 5, 4, 5, 5, 6,
-        2, 3, 3, 4, 3, 4, 4, 5, 3, 4, 4, 5, 4, 5, 5, 6,
-        3, 4, 4, 5, 4, 5, 5, 6, 4, 5, 5, 6, 5, 6, 6, 7,
-        2, 3, 3, 4, 3, 4, 4, 5, 3, 4, 4, 5, 4, 5, 5, 6,
-        3, 4, 4, 5, 4, 5, 5, 6, 4, 5, 5, 6, 5, 6, 6, 7,
-        3, 4, 4, 5, 4, 5, 5, 6, 4, 5, 5, 6, 5, 6, 6, 7,
-        4, 5, 5, 6, 5, 6, 6, 7, 5, 6, 6, 7, 6, 7, 7, 8,
-    ];
-
     /**
      * @param  array{compOf: array<int, int>, members: array<int, list<int>>, dag: array<int, list<int>>}  $condensation
      * @return array<int, int> node id => number of other reachable devices
@@ -55,7 +35,7 @@ final class BlastRadius
 
         foreach ($graph->nodes as $id => $node) {
             $component = $condensation['compOf'][$id];
-            $result[$id] = $this->popcount($reach[$component]) + count($members[$component]) - 1;
+            $result[$id] = $this->memberCount($reach[$component], $members) + count($members[$component]) - 1;
         }
 
         return $result;
@@ -113,12 +93,25 @@ final class BlastRadius
         return $bits;
     }
 
-    private function popcount(string $bits): int
+    /**
+     * @param  array<int, list<int>>  $members
+     */
+    private function memberCount(string $bits, array $members): int
     {
         $count = 0;
 
-        for ($i = 0, $length = strlen($bits); $i < $length; $i++) {
-            $count += self::BYTE_BITS[ord($bits[$i])];
+        for ($byte = 0, $length = strlen($bits); $byte < $length; $byte++) {
+            $value = ord($bits[$byte]);
+
+            if ($value === 0) {
+                continue;
+            }
+
+            for ($bit = 0; $bit < 8; $bit++) {
+                if ($value & (1 << $bit)) {
+                    $count += count($members[($byte * 8) + $bit] ?? []);
+                }
+            }
         }
 
         return $count;

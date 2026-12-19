@@ -9,9 +9,13 @@ use NimbusSage\LibrenmsDependencyExplorer\Device\DeviceCardData;
 
 final class DeviceOverview implements DeviceOverviewHook
 {
-    public function authorize(mixed $user, mixed $device): bool
+    /**
+     * @param  array<string, mixed>  $settings
+     */
+    public function authorize(mixed $user, mixed $device, array $settings = []): bool
     {
-        return $user !== null && $device !== null;
+        return $user !== null && $device !== null
+            && filter_var($settings['enable_device_card'] ?? true, FILTER_VALIDATE_BOOLEAN);
     }
 
     /**

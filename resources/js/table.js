@@ -43,3 +43,33 @@ export function filterTable(tbody, term) {
         row.style.display = needle === '' || row.textContent.toLowerCase().includes(needle) ? '' : 'none';
     }
 }
+
+/**
+ * Make the table headers sort their column on click.
+ *
+ * @param {HTMLTableElement} table
+ */
+export function makeSortable(table) {
+    const headers = [...table.querySelectorAll('thead th')];
+    const tbody = table.querySelector('tbody');
+
+    headers.forEach((header, index) => {
+        header.style.cursor = 'pointer';
+        let direction = 1;
+
+        header.addEventListener('click', () => {
+            const rows = [...tbody.rows].sort((a, b) => {
+                const av = a.cells[index]?.textContent ?? '';
+                const bv = b.cells[index]?.textContent ?? '';
+                const an = Number(av);
+                const bn = Number(bv);
+                const comparison = !Number.isNaN(an) && !Number.isNaN(bn) ? an - bn : av.localeCompare(bv);
+
+                return comparison * direction;
+            });
+
+            direction *= -1;
+            rows.forEach((row) => tbody.appendChild(row));
+        });
+    });
+}

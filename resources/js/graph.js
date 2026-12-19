@@ -50,6 +50,7 @@ const elementsFor = (payload, hidden) => {
 export function createGraph(container, payload, options = {}) {
     const onSelect = options.onSelect ?? (() => {});
     let hidden = options.hidden ?? null;
+    let currentLayout = options.layout ?? 'dagre';
 
     const cy = cytoscape({
         container,
@@ -97,13 +98,14 @@ export function createGraph(container, payload, options = {}) {
     return {
         cy,
         setLayout(name) {
+            currentLayout = name;
             cy.layout(layoutOptions(name)).run();
         },
         setHidden(nextHidden) {
             hidden = nextHidden;
             cy.elements().remove();
             cy.add(elementsFor(payload, hidden));
-            cy.layout(layoutOptions(options.layout ?? 'dagre')).run();
+            cy.layout(layoutOptions(currentLayout)).run();
         },
         select(id) {
             const node = cy.getElementById(String(id));

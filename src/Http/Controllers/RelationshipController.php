@@ -2,6 +2,7 @@
 
 namespace NimbusSage\LibrenmsDependencyExplorer\Http\Controllers;
 
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use NimbusSage\LibrenmsDependencyExplorer\Http\Requests\RelationshipRequest;
 use Illuminate\Validation\ValidationException;
@@ -11,7 +12,7 @@ use NimbusSage\LibrenmsDependencyExplorer\Relationship\RelationshipRepository;
 
 final class RelationshipController
 {
-    public function __invoke(RelationshipRequest $request, RelationshipRepository $repository): RedirectResponse
+    public function __invoke(RelationshipRequest $request, RelationshipRepository $repository): RedirectResponse|JsonResponse
     {
         $editor = new RelationshipEditor($repository);
 
@@ -23,6 +24,10 @@ final class RelationshipController
             }
         } catch (RelationshipException $exception) {
             throw ValidationException::withMessages([$exception->field => $exception->getMessage()]);
+        }
+
+        if ($request->expectsJson()) {
+            return response()->json(['ok' => true]);
         }
 
         return back()->with('success', 'Dependency updated.');

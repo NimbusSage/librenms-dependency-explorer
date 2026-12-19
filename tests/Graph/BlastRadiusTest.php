@@ -22,6 +22,10 @@ it('counts a diamond once', function () {
     expect(blast([1, 2, 3, 4], [[1, 2], [1, 3], [2, 4], [3, 4]]))->toBe([1 => 3, 2 => 1, 3 => 1, 4 => 0]);
 });
 
+it('counts every device inside a descendant cycle', function () {
+    expect(blast([1, 2, 3], [[1, 2], [2, 3], [3, 2]]))->toBe([1 => 2, 2 => 1, 3 => 1]);
+});
+
 it('keeps separate components independent', function () {
     expect(blast([1, 2, 3, 4], [[1, 2], [3, 4]]))->toBe([1 => 1, 2 => 0, 3 => 1, 4 => 0]);
 });

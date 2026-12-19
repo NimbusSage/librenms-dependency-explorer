@@ -8,6 +8,7 @@
  */
 export function renderInspector(panel, node, index, options = {}) {
     const { canEdit = false, editUrl = '', csrf = '' } = options;
+    const id = String(node.id);
     panel.replaceChildren();
 
     const header = document.createElement('div');
@@ -53,12 +54,12 @@ export function renderInspector(panel, node, index, options = {}) {
 
     body.appendChild(facts);
 
-    const parents = index.parents.get(node.id) ?? [];
-    const children = index.children.get(node.id) ?? [];
+    const parents = index.parents.get(id) ?? [];
+    const children = index.children.get(id) ?? [];
 
-    list(body, 'Parents', parents, index.nodes, (id) => removeForm(id, node.id, editUrl, csrf), canEdit);
-    list(body, 'Children', children, index.nodes);
-    addForm(body, node, index, parents, editUrl, csrf, canEdit);
+    list(body, 'Parents', parents, index.nodes, (parentId) => removeForm(parentId, id, editUrl, csrf), canEdit);
+    list(body, 'Children', children, index.nodes, (childId) => removeForm(id, childId, editUrl, csrf), canEdit);
+    addForm(body, id, index, parents, editUrl, csrf, canEdit);
 
     panel.appendChild(body);
 }
@@ -105,13 +106,13 @@ function list(body, title, ids, nodes, removeButton = null, canEdit = false) {
     body.appendChild(ul);
 }
 
-function addForm(body, node, index, parents, editUrl, csrf, canEdit) {
+function addForm(body, id, index, parents, editUrl, csrf, canEdit) {
     if (!canEdit) {
         return;
     }
 
     const candidates = [...index.nodes.values()]
-        .filter((candidate) => candidate.id !== node.id && !parents.includes(candidate.id))
+        .filter((candidate) => String(candidate.id) !== id && !parents.includes(String(candidate.id)))
         .sort((a, b) => a.label.localeCompare(b.label));
 
     const form = document.createElement('form');
@@ -119,7 +120,7 @@ function addForm(body, node, index, parents, editUrl, csrf, canEdit) {
     form.action = editUrl;
     form.className = 'mt-3';
 
-    form.append(hidden('_token', csrf), hidden('action', 'add'), hidden('child_id', node.id));
+    form.append(hidden('_token', csrf), hidden('action', 'add'), hidden('child_id', id));
 
     const select = document.createElement('select');
     select.className = 'form-select form-select-sm mb-2';
