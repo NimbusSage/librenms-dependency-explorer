@@ -38,6 +38,11 @@ export async function bootExplorer(root) {
         fallback.classList.remove('d-none');
     } else {
         graph = createGraph(graphContainer, payload, { onSelect });
+
+        const selected = Number(root.dataset.selectedNode);
+        if (selected > 0) {
+            graph.select(selected);
+        }
     }
 
     const tbody = document.querySelector('#dependency-table tbody');

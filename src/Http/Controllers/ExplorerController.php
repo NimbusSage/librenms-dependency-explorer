@@ -16,6 +16,7 @@ final class ExplorerController
             'jsUrl' => route('dependency-explorer.asset', ['asset' => 'app.js']),
             'canEdit' => $request->user()?->can('admin') ?? false,
             'maxNodes' => (int) config('dependency-explorer.max_nodes', 2000),
+            'selectedNode' => (int) $request->query('node', '0'),
         ]);
     }
 }

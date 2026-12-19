@@ -11,7 +11,8 @@
          data-can-edit="{{ $canEdit ? '1' : '0' }}"
          data-max-nodes="{{ $maxNodes }}"
          data-edit-url="{{ route('dependency-explorer.relationships') }}"
-         data-csrf="{{ csrf_token() }}">
+         data-csrf="{{ csrf_token() }}"
+         data-selected-node="{{ $selectedNode }}">
 
         <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
             <h3 class="mb-0">Dependency Explorer</h3>

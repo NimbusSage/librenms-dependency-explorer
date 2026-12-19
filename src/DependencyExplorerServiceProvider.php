@@ -3,11 +3,13 @@
 namespace NimbusSage\LibrenmsDependencyExplorer;
 
 use Illuminate\Support\ServiceProvider;
+use LibreNMS\Interfaces\Plugins\Hooks\DeviceOverviewHook;
 use LibreNMS\Interfaces\Plugins\Hooks\MenuEntryHook;
 use LibreNMS\Interfaces\Plugins\Hooks\SettingsHook;
 use LibreNMS\Interfaces\Plugins\PluginManagerInterface;
 use NimbusSage\LibrenmsDependencyExplorer\Graph\EloquentGraphRepository;
 use NimbusSage\LibrenmsDependencyExplorer\Graph\GraphRepository;
+use NimbusSage\LibrenmsDependencyExplorer\Hooks\DeviceOverview;
 use NimbusSage\LibrenmsDependencyExplorer\Hooks\MenuEntry;
 use NimbusSage\LibrenmsDependencyExplorer\Relationship\EloquentRelationshipRepository;
 use NimbusSage\LibrenmsDependencyExplorer\Relationship\RelationshipRepository;
@@ -27,6 +29,7 @@ final class DependencyExplorerServiceProvider extends ServiceProvider
     {
         $pluginManager->publishHook(self::PLUGIN_NAME, MenuEntryHook::class, MenuEntry::class);
         $pluginManager->publishHook(self::PLUGIN_NAME, SettingsHook::class, Settings::class);
+        $pluginManager->publishHook(self::PLUGIN_NAME, DeviceOverviewHook::class, DeviceOverview::class);
 
         if (! $pluginManager->pluginEnabled(self::PLUGIN_NAME)) {
             return;
