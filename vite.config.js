@@ -5,6 +5,7 @@ export default defineConfig({
         outDir: 'dist',
         emptyOutDir: true,
         cssCodeSplit: false,
+        chunkSizeWarningLimit: 1500,
         rollupOptions: {
             input: 'resources/js/app.js',
             output: {
