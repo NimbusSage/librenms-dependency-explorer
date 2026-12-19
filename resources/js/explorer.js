@@ -18,7 +18,12 @@ export async function bootExplorer(root) {
     const payload = await response.json();
     const index = buildIndex(payload);
     const inspector = document.querySelector('#inspector');
-    const onSelect = (node) => renderInspector(inspector, node, index);
+    const editOptions = {
+        canEdit: root.dataset.canEdit === '1',
+        editUrl: root.dataset.editUrl ?? '',
+        csrf: root.dataset.csrf ?? '',
+    };
+    const onSelect = (node) => renderInspector(inspector, node, index, editOptions);
 
     fillSummary(payload.metrics);
 

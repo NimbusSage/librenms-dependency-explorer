@@ -4,8 +4,10 @@
  * @param {HTMLElement} panel
  * @param {object} node
  * @param {{nodes: Map<number, object>, parents: Map<number, number[]>, children: Map<number, number[]>}} index
+ * @param {{canEdit?: boolean, editUrl?: string, csrf?: string}} options
  */
-export function renderInspector(panel, node, index) {
+export function renderInspector(panel, node, index, options = {}) {
+    const { canEdit = false, editUrl = '', csrf = '' } = options;
     panel.replaceChildren();
 
     const header = document.createElement('div');
@@ -30,6 +32,7 @@ export function renderInspector(panel, node, index) {
 
     const facts = document.createElement('dl');
     facts.className = 'row small mt-3 mb-2';
+
     for (const [label, value] of [
         ['sysName', node.sysName ?? 'none'],
         ['location', node.location ?? 'none'],
@@ -47,15 +50,20 @@ export function renderInspector(panel, node, index) {
         dd.textContent = String(value);
         facts.append(dt, dd);
     }
+
     body.appendChild(facts);
 
-    list(body, 'Parents', index.parents.get(node.id) ?? [], index.nodes);
-    list(body, 'Children', index.children.get(node.id) ?? [], index.nodes);
+    const parents = index.parents.get(node.id) ?? [];
+    const children = index.children.get(node.id) ?? [];
+
+    list(body, 'Parents', parents, index.nodes, (id) => removeForm(id, node.id, editUrl, csrf), canEdit);
+    list(body, 'Children', children, index.nodes);
+    addForm(body, node, index, parents, editUrl, csrf, canEdit);
 
     panel.appendChild(body);
 }
 
-function list(body, title, ids, nodes) {
+function list(body, title, ids, nodes, removeButton = null, canEdit = false) {
     const heading = document.createElement('h6');
     heading.className = 'mt-3';
     heading.textContent = `${title} (${ids.length})`;
@@ -75,7 +83,15 @@ function list(body, title, ids, nodes) {
 
     for (const id of ids.slice(0, 10)) {
         const li = document.createElement('li');
-        li.textContent = nodes.get(id)?.label ?? `#${id}`;
+        li.className = 'd-flex justify-content-between align-items-center py-1';
+        const name = document.createElement('span');
+        name.textContent = nodes.get(id)?.label ?? `#${id}`;
+        li.appendChild(name);
+
+        if (canEdit && removeButton) {
+            li.appendChild(removeButton(id));
+        }
+
         ul.appendChild(li);
     }
 
@@ -87,4 +103,69 @@ function list(body, title, ids, nodes) {
     }
 
     body.appendChild(ul);
+}
+
+function addForm(body, node, index, parents, editUrl, csrf, canEdit) {
+    if (!canEdit) {
+        return;
+    }
+
+    const candidates = [...index.nodes.values()]
+        .filter((candidate) => candidate.id !== node.id && !parents.includes(candidate.id))
+        .sort((a, b) => a.label.localeCompare(b.label));
+
+    const form = document.createElement('form');
+    form.method = 'post';
+    form.action = editUrl;
+    form.className = 'mt-3';
+
+    form.append(hidden('_token', csrf), hidden('action', 'add'), hidden('child_id', node.id));
+
+    const select = document.createElement('select');
+    select.className = 'form-select form-select-sm mb-2';
+    select.name = 'parent_id';
+    select.required = true;
+    const placeholder = document.createElement('option');
+    placeholder.value = '';
+    placeholder.textContent = 'Add a parent...';
+    select.appendChild(placeholder);
+
+    for (const candidate of candidates) {
+        const option = document.createElement('option');
+        option.value = String(candidate.id);
+        option.textContent = candidate.label;
+        select.appendChild(option);
+    }
+
+    const button = document.createElement('button');
+    button.className = 'btn btn-sm btn-primary w-100';
+    button.type = 'submit';
+    button.textContent = 'Add parent';
+
+    form.append(select, button);
+    body.appendChild(form);
+}
+
+function removeForm(parentId, childId, editUrl, csrf) {
+    const form = document.createElement('form');
+    form.method = 'post';
+    form.action = editUrl;
+    form.append(hidden('_token', csrf), hidden('action', 'remove'), hidden('parent_id', parentId), hidden('child_id', childId));
+
+    const button = document.createElement('button');
+    button.className = 'btn btn-sm btn-outline-danger ms-2';
+    button.type = 'submit';
+    button.textContent = 'Remove';
+    form.appendChild(button);
+
+    return form;
+}
+
+function hidden(name, value) {
+    const input = document.createElement('input');
+    input.type = 'hidden';
+    input.name = name;
+    input.value = String(value);
+
+    return input;
 }

@@ -9,6 +9,8 @@ use LibreNMS\Interfaces\Plugins\PluginManagerInterface;
 use NimbusSage\LibrenmsDependencyExplorer\Graph\EloquentGraphRepository;
 use NimbusSage\LibrenmsDependencyExplorer\Graph\GraphRepository;
 use NimbusSage\LibrenmsDependencyExplorer\Hooks\MenuEntry;
+use NimbusSage\LibrenmsDependencyExplorer\Relationship\EloquentRelationshipRepository;
+use NimbusSage\LibrenmsDependencyExplorer\Relationship\RelationshipRepository;
 use NimbusSage\LibrenmsDependencyExplorer\Hooks\Settings;
 
 final class DependencyExplorerServiceProvider extends ServiceProvider
@@ -18,6 +20,7 @@ final class DependencyExplorerServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(GraphRepository::class, EloquentGraphRepository::class);
+        $this->app->bind(RelationshipRepository::class, EloquentRelationshipRepository::class);
     }
 
     public function boot(PluginManagerInterface $pluginManager): void
