@@ -46,7 +46,7 @@ For more on the version 2 plugin system, see the [LibreNMS plugin documentation]
 
 ## Configure
 
-The config file at `config/dependency-explorer.php` has a few settings worth knowing about:
+Settings live in **Plugin Admin** (Settings > Plugins > `dependency-explorer` > Settings). The bundled `config/dependency-explorer.php` only supplies their defaults:
 
 - `default_layout`: which graph layout loads first (`dagre`, `fcose`, or `concentric`). Defaults to `dagre` (hierarchy).
 - `collapse_leaves`: whether leaf nodes start collapsed. Defaults to `false`.
