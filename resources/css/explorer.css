@@ -1,0 +1,7 @@
+:root {
+    --dependency-accent: #5c9ded;
+}
+
+.dependency-explorer {
+    min-height: 70vh;
+}

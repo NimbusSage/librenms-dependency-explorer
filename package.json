@@ -1,0 +1,20 @@
+{
+    "name": "librenms-dependency-explorer",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "dev": "vite",
+        "build": "vite build",
+        "test": "vitest run --passWithNoTests"
+    },
+    "dependencies": {
+        "cytoscape": "^3.30.0",
+        "cytoscape-dagre": "^2.5.0",
+        "cytoscape-fcose": "^2.2.0",
+        "dagre": "^0.8.5"
+    },
+    "devDependencies": {
+        "vite": "^6.0.0",
+        "vitest": "^3.0.0"
+    }
+}

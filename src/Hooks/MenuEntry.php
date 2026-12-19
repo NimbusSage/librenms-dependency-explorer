@@ -1,0 +1,22 @@
+<?php
+
+namespace NimbusSage\LibrenmsDependencyExplorer\Hooks;
+
+use Illuminate\Foundation\Auth\User;
+use LibreNMS\Interfaces\Plugins\Hooks\MenuEntryHook;
+
+final class MenuEntry implements MenuEntryHook
+{
+    public function authorize(User $user): bool
+    {
+        return true;
+    }
+
+    /**
+     * @return array{0: string, 1: array<string, mixed>}
+     */
+    public function handle(string $pluginName): array
+    {
+        return ["$pluginName::menu", []];
+    }
+}
