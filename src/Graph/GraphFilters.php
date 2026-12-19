@@ -12,6 +12,21 @@ final readonly class GraphFilters
     ) {
     }
 
+    /**
+     * @param  array<string, mixed>  $query
+     */
+    public static function fromArray(array $query): self
+    {
+        $status = $query['status'] ?? 'all';
+
+        return new self(
+            isset($query['poller_group']) && is_numeric($query['poller_group']) ? (int) $query['poller_group'] : null,
+            isset($query['location_id']) && is_numeric($query['location_id']) ? (int) $query['location_id'] : null,
+            in_array($status, ['all', 'up', 'down'], true) ? (string) $status : 'all',
+            filter_var($query['include_ignored'] ?? true, FILTER_VALIDATE_BOOLEAN),
+        );
+    }
+
     public function matches(GraphNode $node): bool
     {
         if ($this->pollerGroup !== null && $node->pollerGroup !== $this->pollerGroup) {

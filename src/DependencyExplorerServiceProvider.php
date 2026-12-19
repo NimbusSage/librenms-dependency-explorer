@@ -6,12 +6,19 @@ use Illuminate\Support\ServiceProvider;
 use LibreNMS\Interfaces\Plugins\Hooks\MenuEntryHook;
 use LibreNMS\Interfaces\Plugins\Hooks\SettingsHook;
 use LibreNMS\Interfaces\Plugins\PluginManagerInterface;
+use NimbusSage\LibrenmsDependencyExplorer\Graph\EloquentGraphRepository;
+use NimbusSage\LibrenmsDependencyExplorer\Graph\GraphRepository;
 use NimbusSage\LibrenmsDependencyExplorer\Hooks\MenuEntry;
 use NimbusSage\LibrenmsDependencyExplorer\Hooks\Settings;
 
 final class DependencyExplorerServiceProvider extends ServiceProvider
 {
     public const PLUGIN_NAME = 'dependency-explorer';
+
+    public function register(): void
+    {
+        $this->app->bind(GraphRepository::class, EloquentGraphRepository::class);
+    }
 
     public function boot(PluginManagerInterface $pluginManager): void
     {
