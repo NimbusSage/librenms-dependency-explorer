@@ -10,6 +10,14 @@ final class MetricsCalculator
     public function calculate(DependencyGraph $graph, ?array $condensed = null): GraphMetrics
     {
         $components = $this->components($graph);
+        $componentOf = [];
+
+        foreach ($components as $index => $ids) {
+            foreach ($ids as $id) {
+                $componentOf[$id] = $index + 1;
+            }
+        }
+
         $topParents = $this->topBy($graph->nodes, fn (GraphNode $node): int => count($graph->childrenOf($node->id)));
         $topChildren = $this->topBy($graph->nodes, fn (GraphNode $node): int => count($graph->parentsOf($node->id)));
         $cycles = new CycleDetector();
@@ -33,6 +41,7 @@ final class MetricsCalculator
             $topParents,
             $topChildren,
             array_map(fn (array $ids): array => ['id' => min($ids), 'size' => count($ids)], $components),
+            $componentOf,
         );
     }
 
