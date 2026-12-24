@@ -2,12 +2,11 @@
 
 namespace NimbusSage\LibrenmsDependencyExplorer\Hooks;
 
-use Illuminate\Foundation\Auth\User;
 use LibreNMS\Interfaces\Plugins\Hooks\MenuEntryHook;
 
 final class MenuEntry implements MenuEntryHook
 {
-    public function authorize(User $user): bool
+    public function authorize(): bool
     {
         return true;
     }

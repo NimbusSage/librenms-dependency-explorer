@@ -12,10 +12,9 @@ final class DeviceOverview implements DeviceOverviewHook
     /**
      * @param  array<string, mixed>  $settings
      */
-    public function authorize(mixed $user, mixed $device, array $settings = []): bool
+    public function authorize(array $settings = []): bool
     {
-        return $user !== null && $device !== null
-            && filter_var($settings['enable_device_card'] ?? true, FILTER_VALIDATE_BOOLEAN);
+        return filter_var($settings['enable_device_card'] ?? true, FILTER_VALIDATE_BOOLEAN);
     }
 
     /**
