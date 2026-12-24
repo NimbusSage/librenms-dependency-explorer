@@ -41,12 +41,12 @@ final class DeviceOverview implements DeviceOverviewHook
      */
     private function names(string $filterColumn, string $matchColumn, int $deviceId): array
     {
-        return DB::table('device_relationships as r')
-            ->join('devices as d', "d.device_id", '=', "r.$matchColumn")
+        return array_values(DB::table('device_relationships as r')
+            ->join('devices as d', 'd.device_id', '=', "r.$matchColumn")
             ->where("r.$filterColumn", $deviceId)
             ->orderBy('d.hostname')
             ->pluck('d.hostname')
             ->map(fn (mixed $name): string => (string) $name)
-            ->all();
+            ->all());
     }
 }

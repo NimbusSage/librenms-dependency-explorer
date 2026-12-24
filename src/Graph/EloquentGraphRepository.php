@@ -8,7 +8,7 @@ final class EloquentGraphRepository implements GraphRepository
 {
     public function devices(): array
     {
-        return DB::table('devices')
+        return array_values(DB::table('devices')
             ->leftJoin('locations', 'locations.id', '=', 'devices.location_id')
             ->select([
                 'devices.device_id',
@@ -33,17 +33,17 @@ final class EloquentGraphRepository implements GraphRepository
                 'location_id' => $device->location_id !== null ? (int) $device->location_id : null,
                 'location' => $device->location !== null ? (string) $device->location : null,
             ])
-            ->all();
+            ->all());
     }
 
     public function relationships(): array
     {
-        return DB::table('device_relationships')
+        return array_values(DB::table('device_relationships')
             ->select(['parent_device_id', 'child_device_id'])
             ->orderBy('parent_device_id')
             ->orderBy('child_device_id')
             ->get()
             ->map(fn (object $row): array => [(int) $row->parent_device_id, (int) $row->child_device_id])
-            ->all();
+            ->all());
     }
 }

@@ -40,7 +40,7 @@ final class MetricsCalculator
             $condensation->longestPath($condensed),
             $topParents,
             $topChildren,
-            array_map(fn (array $ids): array => ['id' => min($ids), 'size' => count($ids)], $components),
+            array_map(fn (array $ids): array => ['id' => $ids[0] ?? 0, 'size' => count($ids)], $components),
             $componentOf,
         );
     }
@@ -48,7 +48,7 @@ final class MetricsCalculator
     /**
      * Undirected connected components, treated as if every edge were bidirectional.
      *
-     * @return list<list<int>> component node ids, largest first
+     * @return list<list<int>> sorted node ids of each component, largest component first
      */
     private function components(DependencyGraph $graph): array
     {
