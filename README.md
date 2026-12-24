@@ -16,7 +16,7 @@ The graph renders the dependency tree with three layout modes: hierarchy, organi
 
 **Sortable table**
 
-Every device gets a row showing its parent count, child count, component membership, and blast radius. Blast radius is the number of other devices that become unreachable if that device fails, computed safely across cycles.
+Every device gets a row showing its parent count, child count, component membership, and blast radius. Blast radius is the number of other devices downstream of that device, computed safely across cycles. It counts every downstream device, including those that have another parent.
 
 **Inspector panel**
 
@@ -46,7 +46,7 @@ For more on the version 2 plugin system, see the [LibreNMS plugin documentation]
 
 ## Configure
 
-Settings live in **Plugin Admin** (Settings > Plugins > `dependency-explorer` > Settings). The bundled `config/dependency-explorer.php` only supplies their defaults:
+Settings live in **Plugin Admin** (Overview > Plugins > Plugin Admin), under `dependency-explorer`. The bundled `config/dependency-explorer.php` only supplies their defaults:
 
 - `default_layout`: which graph layout loads first (`dagre`, `fcose`, or `concentric`). Defaults to `dagre` (hierarchy).
 - `collapse_leaves`: whether leaf nodes start collapsed. Defaults to `false`.
