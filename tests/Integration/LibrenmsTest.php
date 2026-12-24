@@ -14,6 +14,7 @@ use LibreNMS\Interfaces\Plugins\Hooks\SettingsHook;
 use LibreNMS\Interfaces\Plugins\PluginManagerInterface;
 use LibreNMS\Tests\TestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestWith;
 use Spatie\Permission\Models\Role;
 
 /**
@@ -78,7 +79,8 @@ final class LibrenmsTest extends TestCase
         $this->assertCount($settingsPages, $manager->call(SettingsHook::class, [], self::PLUGIN));
     }
 
-    #[DataProvider('roles')]
+    #[TestWith(['admin'], 'admin')]
+    #[TestWith(['user'], 'non-admin')]
     public function testDeviceOverviewShowsTheCard(string $role): void
     {
         $user = $this->user($role);
