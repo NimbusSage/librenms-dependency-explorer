@@ -35,3 +35,66 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: git diff --exit-code dist
+
+  # The plugin inside a real LibreNMS: its models, gates, container and migrated schema.
+  librenms:
+    name: LibreNMS ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    continue-on-error: ${{ matrix.optional }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: 26.11.0-dev
+            ref: 6e28f13f8d5a0baca58aa7e2d69a242179a8bf94
+            php: '8.3'
+            optional: false
+          # Warns about upstream changes without blocking this repository.
+          - name: master
+            ref: master
+            php: '8.4'
+            optional: true
+    services:
+      mariadb:
+        image: mariadb:10.6
+        env:
+          MARIADB_ALLOW_EMPTY_ROOT_PASSWORD: '1'
+          MARIADB_DATABASE: librenms_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd "healthcheck.sh --connect --innodb_initialized"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      LIBRENMS_USER: runner
+      APP_KEY: base64:MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=
+      DBTEST: '1'
+      DB_CONNECTION: testing
+      DB_TEST_HOST: 127.0.0.1
+      DB_TEST_DATABASE: librenms_test
+      DB_TEST_USERNAME: root
+      FORCE: '1' # LibreNMS refuses composer changes without it
+    defaults:
+      run:
+        working-directory: librenms
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: plugin
+      - uses: actions/checkout@v4
+        with:
+          repository: librenms/librenms
+          ref: ${{ matrix.ref }}
+          path: librenms
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: gd, gmp, mysqli, pdo_mysql, snmp, sockets, zip
+          tools: composer:v2
+          coverage: none
+      - run: sudo apt-get update && sudo apt-get install -y rrdtool
+      - run: touch .env # without it every page redirects to the installer
+      - run: composer config repositories.plugin '{"type":"path","url":"../plugin","options":{"versions":{"nimbussage/librenms-dependency-explorer":"1.999.0"}}}'
+      - run: composer require --prefer-dist --no-interaction --no-progress nimbussage/librenms-dependency-explorer:1.999.0
+      - run: php artisan migrate --force --seed --no-interaction
+      - run: vendor/bin/phpunit --fail-on-skipped ../plugin/tests/Integration/LibrenmsTest.php --testdox
