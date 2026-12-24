@@ -9,7 +9,7 @@ if (root) {
         const fallback = document.querySelector('#graph-fallback');
         if (fallback) {
             fallback.textContent = 'Could not load the dependency data. Check the LibreNMS logs.';
-            fallback.classList.remove('d-none');
+            fallback.classList.remove('hidden');
         }
     });
 }

@@ -1,4 +1,4 @@
-<div class="row g-2 mb-3" id="summary-strip">
+<div class="dependency-summary" id="summary-strip">
     @foreach ([
         'devices' => 'Devices',
         'links' => 'Relationships',
@@ -8,12 +8,10 @@
         'isolated' => 'Isolated',
         'hub' => 'Biggest parent',
     ] as $key => $label)
-        <div class="col-6 col-md-3 col-xl">
-            <div class="card h-100">
-                <div class="card-body py-2">
-                    <div class="text-muted small">{{ $label }}</div>
-                    <div class="fs-4" data-metric="{{ $key }}">&mdash;</div>
-                </div>
+        <div class="panel panel-default">
+            <div class="panel-body">
+                <div class="text-muted">{{ $label }}</div>
+                <div class="dependency-metric" data-metric="{{ $key }}">&mdash;</div>
             </div>
         </div>
     @endforeach

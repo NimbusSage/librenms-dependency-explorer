@@ -12,27 +12,27 @@ export function renderInspector(panel, node, index, options = {}) {
     panel.replaceChildren();
 
     const header = document.createElement('div');
-    header.className = 'card-header';
+    header.className = 'panel-heading';
     header.textContent = node.label;
     panel.appendChild(header);
 
     const body = document.createElement('div');
-    body.className = 'card-body';
+    body.className = 'panel-body';
 
     const status = document.createElement('span');
-    status.className = `badge ${node.up ? 'bg-success' : 'bg-danger'}`;
+    status.className = `label ${node.up ? 'label-success' : 'label-danger'}`;
     status.textContent = node.up ? 'up' : 'down';
     body.appendChild(status);
 
     if (node.ignored) {
         const ignored = document.createElement('span');
-        ignored.className = 'badge bg-secondary ms-1';
+        ignored.className = 'label label-default';
         ignored.textContent = 'ignored';
-        body.appendChild(ignored);
+        body.append(' ', ignored);
     }
 
     const facts = document.createElement('dl');
-    facts.className = 'row small mt-3 mb-2';
+    facts.className = 'dependency-facts';
 
     for (const [label, value] of [
         ['sysName', node.sysName ?? 'none'],
@@ -44,10 +44,9 @@ export function renderInspector(panel, node, index, options = {}) {
         ['component', node.component],
     ]) {
         const dt = document.createElement('dt');
-        dt.className = 'col-5 text-muted fw-normal';
+        dt.className = 'text-muted';
         dt.textContent = label;
         const dd = document.createElement('dd');
-        dd.className = 'col-7 mb-1';
         dd.textContent = String(value);
         facts.append(dt, dd);
     }
@@ -65,14 +64,13 @@ export function renderInspector(panel, node, index, options = {}) {
 }
 
 function list(body, title, ids, nodes, removeButton = null, canEdit = false) {
-    const heading = document.createElement('h6');
-    heading.className = 'mt-3';
+    const heading = document.createElement('h5');
     heading.textContent = `${title} (${ids.length})`;
     body.appendChild(heading);
 
     if (ids.length === 0) {
         const empty = document.createElement('div');
-        empty.className = 'text-muted small';
+        empty.className = 'text-muted';
         empty.textContent = 'None';
         body.appendChild(empty);
 
@@ -80,11 +78,10 @@ function list(body, title, ids, nodes, removeButton = null, canEdit = false) {
     }
 
     const ul = document.createElement('ul');
-    ul.className = 'list-unstyled small mb-0';
+    ul.className = 'list-unstyled dependency-links';
 
     for (const id of ids.slice(0, 10)) {
         const li = document.createElement('li');
-        li.className = 'd-flex justify-content-between align-items-center py-1';
         const name = document.createElement('span');
         name.textContent = nodes.get(id)?.label ?? `#${id}`;
         li.appendChild(name);
@@ -118,12 +115,11 @@ function addForm(body, id, index, parents, editUrl, csrf, canEdit) {
     const form = document.createElement('form');
     form.method = 'post';
     form.action = editUrl;
-    form.className = 'mt-3';
 
     form.append(hidden('_token', csrf), hidden('action', 'add'), hidden('child_id', id));
 
     const select = document.createElement('select');
-    select.className = 'form-select form-select-sm mb-2';
+    select.className = 'form-control input-sm';
     select.name = 'parent_id';
     select.required = true;
     const placeholder = document.createElement('option');
@@ -139,7 +135,7 @@ function addForm(body, id, index, parents, editUrl, csrf, canEdit) {
     }
 
     const button = document.createElement('button');
-    button.className = 'btn btn-sm btn-primary w-100';
+    button.className = 'btn btn-sm btn-primary btn-block';
     button.type = 'submit';
     button.textContent = 'Add parent';
 
@@ -154,7 +150,7 @@ function removeForm(parentId, childId, editUrl, csrf) {
     form.append(hidden('_token', csrf), hidden('action', 'remove'), hidden('parent_id', parentId), hidden('child_id', childId));
 
     const button = document.createElement('button');
-    button.className = 'btn btn-sm btn-outline-danger ms-2';
+    button.className = 'btn btn-xs btn-danger';
     button.type = 'submit';
     button.textContent = 'Remove';
     form.appendChild(button);

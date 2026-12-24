@@ -29,4 +29,18 @@ describe('collapseLeaves', () => {
 
         expect(out.nodes.map((n) => n.id)).toEqual([1]);
     });
+
+    it('hides only the outer layer of a tree', () => {
+        const out = collapseLeaves([{ id: 1 }, { id: 2 }, { id: 3 }, { id: 4 }], [[1, 2], [2, 3], [3, 4]]);
+
+        expect(out.nodes.map((n) => n.id)).toEqual([2, 3]);
+        expect(out.edges).toEqual([[2, 3]]);
+    });
+
+    it('keeps a pair that only has each other', () => {
+        const out = collapseLeaves([{ id: 1 }, { id: 2 }], [[1, 2]]);
+
+        expect(out.nodes.map((n) => n.id)).toEqual([1, 2]);
+        expect(out.hidden).toBe(0);
+    });
 });

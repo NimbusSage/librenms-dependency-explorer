@@ -11,7 +11,7 @@ const size = (element) => 18 + Math.min(26, Math.max(element.data('in'), element
 
 const layoutOptions = (name) => {
     if (name === 'fcose') {
-        return { name, animate: false, quality: 'default', randomize: true, nodeSeparation: 80 };
+        return { name, animate: false, quality: 'default', randomize: true, nodeSeparation: 80, nodeDimensionsIncludeLabels: true };
     }
 
     if (name === 'concentric') {
@@ -21,10 +21,11 @@ const layoutOptions = (name) => {
             concentric: (node) => Math.max(node.data('in'), node.data('out')),
             levelWidth: () => 2,
             minNodeSpacing: 30,
+            nodeDimensionsIncludeLabels: true,
         };
     }
 
-    return { name: 'dagre', animate: false, rankDir: 'TB', nodeSep: 24, rankSep: 70, edgeSep: 12 };
+    return { name: 'dagre', animate: false, rankDir: 'TB', nodeSep: 24, rankSep: 70, edgeSep: 12, nodeDimensionsIncludeLabels: true };
 };
 
 const elementsFor = (payload, hidden) => {
@@ -52,6 +53,8 @@ export function createGraph(container, payload, options = {}) {
     let hidden = options.hidden ?? null;
     let currentLayout = options.layout ?? 'dagre';
 
+    const text = getComputedStyle(container).color;
+
     const cy = cytoscape({
         container,
         elements: elementsFor(payload, hidden),
@@ -62,7 +65,7 @@ export function createGraph(container, payload, options = {}) {
                 style: {
                     label: 'data(label)',
                     'font-size': 9,
-                    color: '#cdd6e4',
+                    color: text,
                     'text-valign': 'bottom',
                     'text-margin-y': 4,
                     'min-zoomed-font-size': 6,
@@ -70,19 +73,20 @@ export function createGraph(container, payload, options = {}) {
                     width: size,
                     height: size,
                     'border-width': 1,
-                    'border-color': '#1a1f24',
+                    'border-color': text,
+                    'border-opacity': 0.3,
                 },
             },
             {
                 selector: 'node:selected',
-                style: { 'border-width': 3, 'border-color': '#5c9ded' },
+                style: { 'border-width': 3, 'border-color': '#5c9ded', 'border-opacity': 1 },
             },
             {
                 selector: 'edge',
                 style: {
                     width: 1,
-                    'line-color': '#55606e',
-                    'target-arrow-color': '#55606e',
+                    'line-color': '#7d8896',
+                    'target-arrow-color': '#7d8896',
                     'target-arrow-shape': 'triangle',
                     'arrow-scale': 0.7,
                     'curve-style': 'bezier',

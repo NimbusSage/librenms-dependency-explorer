@@ -1,30 +1,23 @@
-<div class="card mb-3">
-    <div class="card-header d-flex justify-content-between align-items-center">
-        <span>{{ $title }}</span>
-        <a class="small" href="{{ $url }}">Open in Dependency Explorer</a>
+<div class="panel panel-default">
+    <div class="panel-heading">
+        <a class="pull-right" href="{{ $url }}">Open in Dependency Explorer</a>
+        <strong>{{ $title }}</strong>
     </div>
-    <div class="card-body">
-        <p class="mb-2">
+    <div class="panel-body">
+        <div>
             <strong>{{ $parentCount }}</strong> parent{{ $parentCount === 1 ? '' : 's' }},
             <strong>{{ $childCount }}</strong> child{{ $childCount === 1 ? '' : 'ren' }}
-        </p>
+        </div>
 
-        @if ($parents !== [])
-            <div class="small text-muted">Parents</div>
-            <ul class="list-unstyled small mb-2">
-                @foreach ($parents as $parent)
-                    <li>{{ $parent }}</li>
-                @endforeach
-            </ul>
-        @endif
-
-        @if ($children !== [])
-            <div class="small text-muted">Children</div>
-            <ul class="list-unstyled small mb-0">
-                @foreach ($children as $child)
-                    <li>{{ $child }}</li>
-                @endforeach
-            </ul>
-        @endif
+        @foreach (['Parents' => $parents, 'Children' => $children] as $heading => $names)
+            @if ($names !== [])
+                <div class="text-muted" style="margin-top: 8px;">{{ $heading }}</div>
+                <ul class="list-unstyled" style="margin-bottom: 0;">
+                    @foreach ($names as $name)
+                        <li>{{ $name }}</li>
+                    @endforeach
+                </ul>
+            @endif
+        @endforeach
     </div>
 </div>

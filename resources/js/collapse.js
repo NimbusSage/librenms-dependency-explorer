@@ -1,15 +1,15 @@
 /**
  * Hide leaf nodes so a large topology stays readable.
  *
- * A node is a leaf when it has exactly one kept neighbour, is not part of a
- * two node cycle and has no self loop. Repeat until nothing changes.
+ * A node is a leaf when it has exactly one neighbour, is not part of a two node
+ * cycle and has no self loop. This is a single pass: repeating it would eat a
+ * plain tree from the outside in until nothing is left to draw.
  *
  * @param {Array<{id: number|string}>} nodes
  * @param {Array<[number|string, number|string]>} edges
  * @returns {{nodes: Array<object>, edges: Array<Array>, hidden: number}}
  */
 export function collapseLeaves(nodes, edges) {
-    const kept = new Set(nodes.map((node) => node.id));
     const neighbours = new Map(nodes.map((node) => [node.id, new Set()]));
     const directed = new Set(edges.map(([a, b]) => `${a}:${b}`));
 
@@ -18,35 +18,19 @@ export function collapseLeaves(nodes, edges) {
         neighbours.get(b)?.add(a);
     }
 
-    const keptNeighbours = (id) => [...neighbours.get(id)].filter((n) => kept.has(n));
+    const isLeaf = (id) => {
+        const [only, ...others] = neighbours.get(id) ?? [];
 
-    let changed = true;
+        return only !== undefined && others.length === 0 && only !== id
+            && !(directed.has(`${only}:${id}`) && directed.has(`${id}:${only}`));
+    };
 
-    while (changed) {
-        changed = false;
-        const toRemove = [];
+    // Two leaves that only have each other are a whole component: keep both.
+    const kept = new Set(nodes.map((node) => node.id).filter((id) => {
+        const [only] = neighbours.get(id) ?? [];
 
-        for (const id of [...kept]) {
-            const ns = keptNeighbours(id);
-
-            if (neighbours.get(id).has(id) || ns.length !== 1) {
-                continue;
-            }
-
-            const [only] = ns;
-
-            if (directed.has(`${only}:${id}`) && directed.has(`${id}:${only}`)) {
-                continue; // two node cycle: keep both
-            }
-
-            toRemove.push(id);
-        }
-
-        for (const id of toRemove) {
-            kept.delete(id);
-            changed = true;
-        }
-    }
+        return !isLeaf(id) || isLeaf(only);
+    }));
 
     return {
         nodes: nodes.filter((node) => kept.has(node.id)),

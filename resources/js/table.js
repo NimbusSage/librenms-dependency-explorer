@@ -13,7 +13,7 @@ export function renderTable(tbody, payload, onSelect) {
     for (const node of rows) {
         const tr = document.createElement('tr');
         tr.dataset.id = String(node.id);
-        tr.classList.toggle('table-danger', !node.up);
+        tr.classList.toggle('danger', !node.up);
         tr.style.cursor = 'pointer';
         tr.addEventListener('click', () => onSelect(node.id));
 
@@ -21,7 +21,7 @@ export function renderTable(tbody, payload, onSelect) {
             const td = document.createElement('td');
             td.textContent = String(value);
             if (typeof value === 'number') {
-                td.className = 'text-end';
+                td.className = 'text-right';
             }
             tr.appendChild(td);
         }

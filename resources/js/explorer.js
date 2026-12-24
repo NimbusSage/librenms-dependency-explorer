@@ -33,7 +33,7 @@ export async function bootExplorer(root) {
 
         if (note) {
             note.textContent = `${payload.dangling} relationship rows point at devices that no longer exist and were ignored.`;
-            note.classList.remove('d-none');
+            note.classList.remove('hidden');
         }
     }
 
@@ -43,9 +43,9 @@ export async function bootExplorer(root) {
     const maxNodes = Number(root.dataset.maxNodes);
 
     if (payload.nodes.length > maxNodes) {
-        graphContainer.classList.add('d-none');
+        graphContainer.classList.add('hidden');
         fallback.textContent = `${payload.nodes.length} devices is above the rendering limit (${maxNodes}). Use the table view or raise the limit in the plugin settings.`;
-        fallback.classList.remove('d-none');
+        fallback.classList.remove('hidden');
     } else {
         graph = createGraph(graphContainer, payload, { onSelect, layout: root.dataset.layout ?? 'dagre' });
 
@@ -68,7 +68,7 @@ export async function bootExplorer(root) {
     document.querySelector('#graph-layout')?.addEventListener('change', (event) => graph?.setLayout(event.target.value));
     document.querySelector('#graph-fit')?.addEventListener('click', () => graph?.fit());
     document.querySelector('#graph-export')?.addEventListener('click', () => graph?.exportPng());
-document.querySelector('#graph-export-svg')?.addEventListener('click', () => graph?.exportSvg());
+    document.querySelector('#graph-export-svg')?.addEventListener('click', () => graph?.exportSvg());
     const collapse = document.querySelector('#collapse-leaves');
 
     if (collapse?.checked && graph) {
