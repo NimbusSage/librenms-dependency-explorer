@@ -46,3 +46,29 @@ it('handles a long chain without exhausting memory', function () {
     expect($result[1])->toBe(4999)
         ->and($result[5000])->toBe(0);
 });
+
+it('stays small when most devices have no relationships', function () {
+    $edges = [];
+    for ($i = 1; $i <= 328; $i++) {
+        $edges[] = [$i, $i + 1];
+    }
+
+    $graph = chainGraph(range(1, 26000), $edges);
+    $condensation = (new Condensation())->build($graph);
+
+    memory_reset_peak_usage();
+    $before = memory_get_usage();
+    $result = (new BlastRadius())->compute($graph, $condensation);
+    $used = memory_get_peak_usage() - $before;
+
+    expect($result)->toHaveCount(26000)
+        ->and($result[1])->toBe(328)
+        ->and($result[328])->toBe(1)
+        ->and($result[329])->toBe(0)
+        ->and($result[26000])->toBe(0)
+        ->and($used)->toBeLessThan(16 * 1024 * 1024);
+});
+
+it('counts a cycle that has no other relationships', function () {
+    expect(blast([1, 2, 3], [[1, 2], [2, 1]]))->toBe([1 => 1, 2 => 1, 3 => 0]);
+});
